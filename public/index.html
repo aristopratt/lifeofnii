@@ -1,0 +1,590 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>THE SYSTEM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Syne:wght@600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --void:#070510; --panel:#100a1e; --panel-2:#150d28; --hair:#2a1f45;
+  --vio:#b06bff; --mag:#ff4d8d; --ice:#7fe9ff; --gold:#ffd36b;
+  --ink:#f3ecff; --muted:#8a7cae; --dim:#4d425f;
+  --good:#5ce0a8; --warn:#ff5f7a;
+  --aura:0 0 22px rgba(176,107,255,.4), 0 0 40px rgba(255,77,141,.22);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--void);color:var(--ink);
+  font-family:'Rajdhani',system-ui,sans-serif;min-height:100dvh}
+body{
+  background-image:
+    radial-gradient(1100px 560px at 78% -8%, rgba(255,77,141,.12), transparent 60%),
+    radial-gradient(1000px 520px at 12% 4%, rgba(176,107,255,.13), transparent 60%),
+    linear-gradient(rgba(176,107,255,.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(176,107,255,.03) 1px, transparent 1px);
+  background-size:auto, auto, 46px 46px, 46px 46px;
+}
+.mono{font-family:'JetBrains Mono',monospace}
+button{font-family:inherit;cursor:pointer;color:inherit;border:none;background:none}
+input,textarea,select{font-family:'JetBrains Mono',monospace;color:var(--ink)}
+::selection{background:rgba(255,77,141,.35)}
+::-webkit-scrollbar{height:7px;width:7px}::-webkit-scrollbar-thumb{background:var(--hair)}
+
+.win{position:relative;background:linear-gradient(180deg,var(--panel-2),var(--panel));
+  border:1px solid var(--hair);
+  clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04), inset 0 0 50px rgba(176,107,255,.05), 0 14px 46px rgba(0,0,0,.55)}
+.win::before,.win::after{content:"";position:absolute;width:18px;height:18px;pointer-events:none}
+.win::before{top:-1px;right:-1px;border-top:2px solid var(--mag);border-right:2px solid var(--mag);
+  filter:drop-shadow(0 0 6px var(--mag))}
+.win::after{bottom:-1px;left:-1px;border-bottom:2px solid var(--vio);border-left:2px solid var(--vio);
+  filter:drop-shadow(0 0 6px var(--vio))}
+
+.eyebrow{font-size:11px;letter-spacing:.4em;color:var(--mag);font-weight:600;text-transform:uppercase;
+  text-shadow:0 0 16px rgba(255,77,141,.5)}
+.hushed{color:var(--muted);font-size:13px;letter-spacing:.02em}
+.syne{font-family:'Syne',sans-serif}
+
+/* ---------- login ---------- */
+#login{min-height:100dvh;display:grid;place-items:center;padding:24px}
+#login .win{width:min(430px,100%)}
+.sys-head{display:flex;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid var(--hair);
+  background:linear-gradient(90deg,rgba(255,77,141,.12),rgba(176,107,255,.06),transparent)}
+.pulse{width:9px;height:9px;border-radius:50%;background:var(--mag);box-shadow:0 0 14px var(--mag);
+  animation:beat 1.7s infinite ease-in-out}
+@keyframes beat{0%,100%{opacity:.4;transform:scale(.8)}50%{opacity:1;transform:scale(1.2)}}
+.login-body{padding:30px 26px}
+.login-body h1{font-family:'Syne';font-size:38px;font-weight:800;letter-spacing:-.01em;margin:12px 0 2px;
+  background:linear-gradient(100deg,var(--ice),var(--vio) 45%,var(--mag));-webkit-background-clip:text;
+  background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(176,107,255,.35))}
+.field{margin-top:20px}
+.field label{display:block;font-size:11px;letter-spacing:.26em;color:var(--muted);text-transform:uppercase;margin-bottom:8px}
+.inp{width:100%;background:#0a0715;border:1px solid var(--hair);color:var(--ink);padding:13px 14px;font-size:14px;
+  letter-spacing:.04em;outline:none;
+  clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.inp:focus{border-color:var(--mag);box-shadow:var(--aura)}
+.arise{margin-top:26px;width:100%;padding:15px;font-family:'Syne';font-weight:800;letter-spacing:.28em;font-size:15px;
+  text-transform:uppercase;color:#0a0512;background:linear-gradient(100deg,var(--ice),var(--vio) 50%,var(--mag));
+  clip-path:polygon(11px 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%,0 11px);
+  box-shadow:var(--aura);transition:filter .15s,transform .05s}
+.arise:hover{filter:brightness(1.12)}.arise:active{transform:translateY(1px)}
+.note{margin-top:16px;font-size:12px;color:var(--dim);line-height:1.5}
+.err{color:var(--warn);font-size:13px;margin-top:12px;min-height:16px;letter-spacing:.02em}
+
+/* ---------- app shell ---------- */
+#app{display:none;max-width:1000px;margin:0 auto;padding:22px 18px 70px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.tabs{display:flex;gap:6px}
+.tab{font-family:'Syne';font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;
+  padding:9px 15px;border:1px solid var(--hair);color:var(--muted);transition:.15s;
+  clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.tab:hover{color:var(--ink)}
+.tab.on{color:#0a0512;background:linear-gradient(100deg,var(--vio),var(--mag));border-color:var(--mag);box-shadow:var(--aura)}
+
+/* player header */
+.player{padding:22px 24px;margin-bottom:16px;overflow:hidden}
+.player-top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.pname{font-family:'Syne';font-size:30px;font-weight:800;letter-spacing:-.01em;line-height:.95}
+.pname small{display:block;font-family:'Rajdhani';font-size:11px;letter-spacing:.34em;color:var(--mag);
+  font-weight:600;margin-bottom:6px}
+.rankbox{text-align:right;position:relative}
+.rank{font-family:'Syne';font-size:56px;font-weight:800;line-height:.8;
+  background:linear-gradient(160deg,var(--ice),var(--vio) 45%,var(--mag));-webkit-background-clip:text;
+  background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(176,107,255,.55));
+  animation:shimmer 5s ease-in-out infinite}
+@keyframes shimmer{0%,100%{filter:drop-shadow(0 0 14px rgba(176,107,255,.5))}
+  50%{filter:drop-shadow(0 0 26px rgba(255,77,141,.6))}}
+.rank-label{font-size:10px;letter-spacing:.28em;color:var(--muted);text-transform:uppercase;margin-top:2px}
+.rank-title{font-family:'Syne';font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--gold);
+  text-transform:uppercase;margin-top:3px;text-shadow:0 0 12px rgba(255,211,107,.4)}
+.meters{display:flex;gap:26px;margin-top:20px;flex-wrap:wrap}
+.meter{flex:1;min-width:150px}
+.meter .lab{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.16em;color:var(--muted);
+  text-transform:uppercase;margin-bottom:7px}
+.meter .lab b{color:var(--ice);font-weight:600;font-family:'JetBrains Mono'}
+.track{height:9px;background:#0a0715;border:1px solid var(--hair);overflow:hidden}
+.fill{height:100%;background:linear-gradient(90deg,var(--vio),var(--mag));
+  box-shadow:0 0 14px rgba(255,77,141,.55);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.fill.ice{background:linear-gradient(90deg,var(--ice),#c9b6ff);box-shadow:0 0 12px rgba(127,233,255,.5)}
+.streakwrap{display:flex;align-items:center;gap:9px;margin-top:16px;font-size:13px;color:var(--muted);letter-spacing:.03em}
+.streakwrap b{color:var(--gold);font-size:22px;font-family:'JetBrains Mono';text-shadow:0 0 14px rgba(255,211,107,.5)}
+
+/* date navigator */
+.datenav{display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.navbtn{width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--hair);color:var(--ink);
+  font-size:16px;transition:.15s}
+.navbtn:hover{border-color:var(--mag);color:var(--mag)}
+.dateinp{background:#0a0715;border:1px solid var(--hair);color:var(--ice);padding:9px 12px;font-size:14px;outline:none}
+.dateinp:focus{border-color:var(--mag)}
+.today-chip{font-family:'Syne';font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;
+  padding:9px 14px;border:1px solid var(--vio);color:var(--vio)}
+.today-chip:hover{background:rgba(176,107,255,.12)}
+.selday{font-family:'Syne';font-weight:700;font-size:15px;letter-spacing:.02em;margin-left:auto;color:var(--muted)}
+.selday.past{color:var(--gold)}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}}
+.sec{padding:18px 20px 22px}
+.sec h2{font-family:'Syne';font-size:14px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);
+  margin:0 0 4px}
+.sec h2 span{color:var(--mag)}
+.sec .sub{font-size:12px;color:var(--dim);margin:0 0 16px;letter-spacing:.02em}
+
+/* quests */
+.quest{display:flex;align-items:center;gap:13px;padding:11px 0;border-bottom:1px solid rgba(42,31,69,.6)}
+.quest:last-child{border-bottom:none}
+.qbox{width:25px;height:25px;flex:none;border:1px solid var(--hair);background:#0a0715;display:grid;place-items:center;transition:.15s;
+  clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.quest.done .qbox{background:linear-gradient(135deg,var(--vio),var(--mag));border-color:var(--mag);box-shadow:var(--aura)}
+.qbox svg{width:14px;height:14px;stroke:#0a0512;stroke-width:3.6;fill:none;opacity:0}
+.quest.done .qbox svg{opacity:1}
+.qname{flex:1;font-size:16px;font-weight:500;letter-spacing:.02em}
+.qtag{font-size:10px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase}
+.quest.done .qname{color:var(--mag)}
+.quest.na{opacity:.3;pointer-events:none}
+
+/* stats */
+.stat{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid rgba(42,31,69,.6)}
+.stat:last-child{border-bottom:none}
+.stat .sname{flex:1}
+.stat .sname .t{font-size:15px;font-weight:500}
+.stat .sname .g{font-size:11px;letter-spacing:.08em;color:var(--dim);text-transform:uppercase}
+.stat .mini{width:64px;height:5px;background:#0a0715;border:1px solid var(--hair);margin-top:6px;overflow:hidden}
+.stat .mini i{display:block;height:100%;background:linear-gradient(90deg,var(--vio),var(--mag));box-shadow:0 0 8px var(--mag)}
+.numin{width:82px;background:#0a0715;border:1px solid var(--hair);color:var(--ice);padding:9px 8px;text-align:right;
+  font-size:15px;font-weight:500;outline:none;
+  clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.numin:focus{border-color:var(--mag);box-shadow:var(--aura)}
+.unit{font-size:11px;color:var(--muted);width:26px;letter-spacing:.05em}
+.toggle{display:flex;gap:6px}
+.toggle button{font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:9px 12px;border:1px solid var(--hair);color:var(--muted);transition:.15s}
+.toggle button.on{color:#0a0512;background:linear-gradient(90deg,var(--vio),var(--mag));border-color:var(--mag)}
+.toggle button.on.rest{background:linear-gradient(90deg,var(--ice),#c9b6ff);border-color:var(--ice)}
+
+.notes textarea{width:100%;min-height:72px;background:#0a0715;border:1px solid var(--hair);color:var(--ink);padding:11px 12px;
+  font-family:'Rajdhani';font-size:15px;resize:vertical;outline:none;
+  clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.notes textarea:focus{border-color:var(--mag);box-shadow:var(--aura)}
+.clearday{margin-top:14px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--warn);
+  border:1px solid rgba(255,95,122,.3);padding:9px 14px;transition:.15s}
+.clearday:hover{background:rgba(255,95,122,.1)}
+
+/* history */
+.rangebar{display:flex;gap:6px;margin-bottom:16px}
+.range{font-size:11px;letter-spacing:.16em;text-transform:uppercase;padding:8px 14px;border:1px solid var(--hair);color:var(--muted)}
+.range.on{color:var(--ink);border-color:var(--mag);background:rgba(255,77,141,.1)}
+.chart-card{padding:18px 20px}
+.chart-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.chart-head .t{font-family:'Syne';font-weight:700;font-size:15px;letter-spacing:.02em}
+.chart-head .v{font-family:'JetBrains Mono';font-size:13px;color:var(--ice)}
+.chart-head .v small{color:var(--dim)}
+svg.chart{width:100%;height:96px;display:block;overflow:visible}
+.heat{display:flex;gap:3px;flex-wrap:wrap}
+.hcell{width:15px;height:15px;background:#0a0715;border:1px solid var(--hair);position:relative;cursor:pointer}
+.hcell:hover{outline:1px solid var(--mag)}
+.medrow{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(42,31,69,.6)}
+.medrow:last-child{border-bottom:none}
+.medrow .mn{font-size:15px;font-weight:500}
+.medrow .mm{font-family:'JetBrains Mono';font-size:13px;color:var(--muted)}
+.medrow .mm b{color:var(--good)}
+.pct{font-family:'Syne';font-weight:800;font-size:40px;background:linear-gradient(160deg,var(--ice),var(--mag));
+  -webkit-background-clip:text;background-clip:text;color:transparent;line-height:1}
+
+/* settings */
+.dz{border:1px solid rgba(255,95,122,.35);padding:16px 18px;margin-top:16px}
+.dz .warnbtn{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--warn);
+  border:1px solid rgba(255,95,122,.4);padding:10px 16px;transition:.15s;margin-top:10px}
+.dz .warnbtn:hover{background:rgba(255,95,122,.14)}
+.ghost{font-size:11px;letter-spacing:.22em;color:var(--muted);text-transform:uppercase;border:1px solid var(--hair);padding:8px 13px;transition:.15s}
+.ghost:hover{color:var(--ink);border-color:var(--mag)}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:var(--panel-2);
+  border:1px solid var(--mag);color:var(--mag);padding:11px 22px;font-family:'Syne';font-weight:700;font-size:12px;
+  letter-spacing:.2em;text-transform:uppercase;box-shadow:var(--aura);opacity:0;pointer-events:none;transition:.3s;z-index:50;
+  clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:focus-visible{outline:2px solid var(--mag);outline-offset:2px}
+</style>
+
+<!-- ================= LOGIN (preview mode only) ================= -->
+<div id="login" class="hide">
+  <div class="win">
+    <div class="sys-head"><span class="pulse"></span><span class="eyebrow">System · Authentication</span></div>
+    <div class="login-body">
+      <div class="hushed">A window only she can open.</div>
+      <h1>THE&nbsp;SYSTEM</h1>
+      <div class="hushed">Sovereign registration &amp; daily status log.</div>
+      <div class="field"><label for="email">Registered email</label>
+        <input id="email" class="inp" type="email" autocomplete="email" placeholder="name@example.com"></div>
+      <button class="arise" id="ariseBtn">Arise</button>
+      <div class="err" id="err"></div>
+      <div class="note" id="regNote"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="app">
+  <div class="topbar">
+    <span class="eyebrow">System · Status Log</span>
+    <div class="tabs">
+      <button class="tab on" data-tab="today">Today</button>
+      <button class="tab" data-tab="history">History</button>
+      <button class="tab" data-tab="settings">Settings</button>
+    </div>
+  </div>
+
+  <div class="win player">
+    <div class="player-top">
+      <div class="pname"><small>Sovereign</small><span id="pname">—</span></div>
+      <div class="rankbox">
+        <div class="rank" id="rank">E</div>
+        <div class="rank-label">Monarch Rank</div>
+        <div class="rank-title" id="rankTitle"></div>
+      </div>
+    </div>
+    <div class="meters">
+      <div class="meter"><div class="lab"><span id="xpLabel">Today's Quests</span><b id="xpTxt">0%</b></div>
+        <div class="track"><div class="fill" id="xpFill" style="width:0"></div></div></div>
+      <div class="meter"><div class="lab"><span>Level · <span id="lvl">1</span></span><b id="lvlTxt">0 cleared</b></div>
+        <div class="track"><div class="fill ice" id="lvlFill" style="width:0"></div></div></div>
+    </div>
+    <div class="streakwrap">Clear streak <b id="streak">0</b> days &nbsp;·&nbsp; <span id="dateTxt"></span></div>
+  </div>
+
+  <!-- ---- TODAY / DAY ---- -->
+  <div id="view-today">
+    <div class="datenav">
+      <button class="navbtn" id="prevDay">‹</button>
+      <input type="date" class="dateinp" id="dateInp">
+      <button class="navbtn" id="nextDay">›</button>
+      <button class="today-chip" id="jumpToday">Today</button>
+      <span class="selday" id="selLabel"></span>
+    </div>
+    <div class="grid">
+      <div class="win sec"><h2>Daily <span>Quests</span></h2>
+        <p class="sub">Medicines &amp; must-dos. Tap to clear.</p><div id="quests"></div></div>
+      <div class="win sec"><h2>Status</h2>
+        <p class="sub">Log the numbers. Bars fill toward the day's target.</p><div id="stats"></div></div>
+      <div class="win sec notes"><h2>Log</h2>
+        <p class="sub">Anything worth remembering.</p>
+        <textarea id="notes" placeholder="How the day felt, symptoms, wins…"></textarea>
+        <button class="clearday" id="clearDay">Clear this day</button></div>
+      <div class="win sec"><h2>Day <span>Score</span></h2>
+        <p class="sub">Quest clear-rate for the selected date.</p>
+        <div style="display:flex;align-items:center;gap:18px;margin-top:6px">
+          <div class="pct" id="dayPct">0%</div>
+          <div class="hushed" id="dayBreak" style="line-height:1.6"></div></div></div>
+    </div>
+  </div>
+
+  <!-- ---- HISTORY ---- -->
+  <div id="view-history" class="hide">
+    <div class="rangebar">
+      <button class="range on" data-range="7">7d</button>
+      <button class="range" data-range="30">30d</button>
+      <button class="range" data-range="90">90d</button>
+    </div>
+    <div class="win sec" style="margin-bottom:16px"><h2>Medicine <span>Compliance</span></h2>
+      <p class="sub">Tap a square to jump to that day.</p>
+      <div style="display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap">
+        <div style="text-align:center"><div class="pct" id="compPct">0%</div>
+          <div class="hushed" style="letter-spacing:.16em;text-transform:uppercase;font-size:10px;margin-top:4px">Cleared</div></div>
+        <div style="flex:1;min-width:220px"><div class="heat" id="heat"></div></div>
+      </div>
+      <div id="medStats" style="margin-top:18px"></div>
+    </div>
+    <div class="grid" id="charts"></div>
+  </div>
+
+  <!-- ---- SETTINGS ---- -->
+  <div id="view-settings" class="hide">
+    <div class="grid">
+      <div class="win sec"><h2>Player</h2><p class="sub">Name shown on the dashboard.</p>
+        <div class="stat"><div class="sname"><div class="t">Display name</div></div>
+          <input class="inp" id="nameInp" style="max-width:180px"></div></div>
+      <div class="win sec"><h2>Daily <span>Targets</span></h2><p class="sub">What each bar fills toward.</p>
+        <div id="goals"></div></div>
+      <div class="win sec"><h2>Session</h2><p class="sub">Sign out of the System.</p>
+        <button class="ghost" id="logout" style="margin-top:6px">Sign out</button></div>
+      <div class="win sec"><h2>Danger <span>Zone</span></h2><p class="sub">This can't be undone.</p>
+        <div class="dz"><div class="hushed">Erase every logged day and reset targets.</div>
+          <button class="warnbtn" id="resetAll">Reset all data</button></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ==================================================================
+   THE SYSTEM — one file, two homes.
+   • Preview (claude.ai / opened as a file): uses in-browser storage
+     + a soft client gate.  MODE = 'local'.
+   • Deployed on Vercel behind the server login: talks to /api/state
+     and never shows the client gate.  MODE = 'server'.
+   Swapping homes needs ZERO code changes — it auto-detects below.
+================================================================== */
+const KEY='nidhi_system_v1';
+const ALLOWED_EMAIL=""; // preview only: "" = first email claims it
+
+const GOAL_DEFS=[
+  {k:'protein',name:'Protein',unit:'g', def:60,  color:'var(--mag)'},
+  {k:'fibre',  name:'Fibre',  unit:'g', def:30,  color:'var(--vio)'},
+  {k:'water',  name:'Water',  unit:'ml',def:2500,color:'var(--ice)'},
+  {k:'sleep',  name:'Sleep',  unit:'h', def:8,   color:'var(--vio)'},
+  {k:'steps',  name:'Steps',  unit:'',  def:8000,color:'var(--mag)'},
+];
+const MEDS=[
+  {k:'thyroid',name:'Thyroid',tag:'Morning'},
+  {k:'acne',   name:'Acne',   tag:'Afternoon',alt:true},
+  {k:'hair',   name:'Hair',   tag:'Night'},
+  {k:'supps',  name:'Supps',  tag:'Night',optional:true},
+];
+const RANKS=[[60,'S','Sovereign'],[30,'A','Monarch'],[14,'B','Ascendant'],[7,'C','Rising'],[3,'D','Awakened'],[0,'E','Newly Arisen']];
+
+let state, MODE='local', sel, tab='today', range=7;
+
+/* ---------- persistence adapter ---------- */
+async function load(){
+  try{
+    const r=await fetch('/api/state',{credentials:'same-origin'});
+    if(r.status===401){ location.href='/login.html'; return 'REDIR'; }
+    if(r.ok){ MODE='server'; const j=await r.json(); return (j&&j.days)?j:null; }
+  }catch(e){/* not deployed → fall through */}
+  MODE='local';
+  try{ const r=await window.storage.get(KEY); if(r&&r.value) return JSON.parse(r.value); }catch(e){}
+  return null;
+}
+async function save(){
+  if(MODE==='server'){
+    try{ await fetch('/api/state',{method:'PUT',credentials:'same-origin',
+      headers:{'content-type':'application/json'},body:JSON.stringify(state)}); }
+    catch(e){ toast('Sync failed'); }
+    return;
+  }
+  try{ await window.storage.set(KEY,JSON.stringify(state)); }catch(e){}
+}
+
+/* ---------- date helpers ---------- */
+function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function today(){return ymd(new Date());}
+function parseYmd(k){const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d);}
+function dayOfMonth(k){return parseInt(k.slice(8,10),10);}
+function acneScheduled(k){return dayOfMonth(k)%2===0;}
+function blankDay(){return {meds:{},protein:'',fibre:'',water:'',sleep:'',steps:'',workout:null,notes:''};}
+function getDay(k){if(!state.days[k])state.days[k]=blankDay();return state.days[k];}
+function rangeDates(n){const a=[];const d=new Date();d.setDate(d.getDate()-(n-1));for(let i=0;i<n;i++){a.push(ymd(d));d.setDate(d.getDate()+1);}return a;}
+function fmt(k){return parseYmd(k).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});}
+
+/* ---------- seed from the original sheet ---------- */
+function seedDays(){
+  const on=a=>({thyroid:true,hair:true,acne:a}), t=()=>({thyroid:true,hair:true});
+  return {
+    '2026-06-22':{...blankDay(),meds:on(true)}, '2026-06-23':{...blankDay(),meds:t()},
+    '2026-06-24':{...blankDay(),meds:on(true)}, '2026-06-25':{...blankDay(),meds:t()},
+    '2026-06-26':{...blankDay(),meds:on(true)}, '2026-06-27':{...blankDay(),meds:t()},
+    '2026-06-28':{...blankDay(),meds:on(true)}, '2026-06-29':{...blankDay(),meds:t()},
+    '2026-06-30':{...blankDay(),meds:{thyroid:true,hair:true,acne:true,supps:true}},
+    '2026-07-01':{...blankDay(),meds:t()},
+  };
+}
+
+/* ---------- scoring ---------- */
+function questsFor(k){
+  const day=getDay(k), out=[];
+  MEDS.forEach(m=>out.push({...m,scheduled:m.alt?acneScheduled(k):true,done:!!day.meds[m.k]}));
+  const hit=(v,g)=>v!==''&&Number(v)>=g;
+  out.push({k:'water',name:'Hydrate',tag:'Goal',scheduled:true,done:hit(day.water,state.goals.water)});
+  out.push({k:'protein',name:'Protein',tag:'Goal',scheduled:true,done:hit(day.protein,state.goals.protein)});
+  out.push({k:'move',name:'Move',tag:'Steps',scheduled:true,done:hit(day.steps,state.goals.steps)});
+  out.push({k:'train',name:'Train',tag:'Workout',scheduled:true,done:day.workout==='done'||day.workout==='rest'});
+  return out;
+}
+function clearRate(k){const q=questsFor(k).filter(x=>x.scheduled);const d=q.filter(x=>x.done).length;return q.length?d/q.length:0;}
+function coreMedsDone(k){const day=getDay(k);const need=['thyroid','hair'].concat(acneScheduled(k)?['acne']:[]);return need.every(m=>day.meds[m]);}
+function streak(){let n=0;const d=new Date();if(!coreMedsDone(today()))d.setDate(d.getDate()-1);
+  for(;;){const k=ymd(d);if(state.days[k]&&coreMedsDone(k)){n++;d.setDate(d.getDate()-1);}else break;}return n;}
+function totalCleared(){let t=0;Object.keys(state.days).forEach(k=>t+=questsFor(k).filter(x=>x.scheduled&&x.done).length);return t;}
+function rankFor(s){for(const[m,r,t]of RANKS)if(s>=m)return[r,t];return['E','Newly Arisen'];}
+
+/* ---------- render ---------- */
+const $=id=>document.getElementById(id);
+const CHECK='<svg viewBox="0 0 24 24"><path d="M4 12l6 6L20 6"/></svg>';
+
+function renderHeader(){
+  $('pname').textContent=state.name||'Sovereign';
+  const s=streak(),[r,t]=rankFor(s),cleared=totalCleared();
+  const rk=$('rank');rk.textContent=r;$('rankTitle').textContent=t;
+  $('streak').textContent=s;$('lvl').textContent=Math.floor(cleared/9)+1;
+  $('lvlTxt').textContent=cleared+' cleared';$('lvlFill').style.width=((cleared%9)/9*100)+'%';
+  const rate=clearRate(sel);$('xpTxt').textContent=Math.round(rate*100)+'%';$('xpFill').style.width=(rate*100)+'%';
+  $('xpLabel').textContent=(sel===today()?"Today's":fmt(sel).split(',')[0]+"'s")+' Quests';
+  $('dateTxt').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'short'});
+}
+
+function renderDay(){
+  $('dateInp').value=sel;
+  const past=sel!==today();
+  const lab=$('selLabel');lab.textContent=fmt(sel)+(past?' · past':' · today');lab.className='selday'+(past?' past':'');
+  const day=getDay(sel);
+
+  $('quests').innerHTML=questsFor(sel).map(q=>{
+    const na=!q.scheduled, auto=['water','protein','move','train'].includes(q.k);
+    return `<div class="quest ${q.done?'done':''} ${na?'na':''}" data-q="${q.k}" data-auto="${auto}">
+      <div class="qbox">${CHECK}</div><div class="qname">${q.name}</div>
+      <div class="qtag">${na?'— not today':q.tag}</div></div>`;
+  }).join('');
+
+  $('stats').innerHTML=GOAL_DEFS.map(g=>{
+    const v=day[g.k]===''?'':day[g.k];const pct=Math.min(100,(Number(v||0)/state.goals[g.k])*100);
+    return `<div class="stat"><div class="sname"><div class="t">${g.name}</div>
+      <div class="g">target ${state.goals[g.k]}${g.unit}</div><div class="mini"><i style="width:${pct}%"></i></div></div>
+      <input class="numin" inputmode="decimal" data-stat="${g.k}" value="${v}" placeholder="0"><span class="unit">${g.unit}</span></div>`;
+  }).join('')+`<div class="stat"><div class="sname"><div class="t">Workout</div><div class="g">move the body</div></div>
+    <div class="toggle" data-workout><button class="${day.workout==='done'?'on':''}" data-w="done">Done</button>
+    <button class="${day.workout==='rest'?'on rest':''}" data-w="rest">Rest</button></div></div>`;
+
+  $('notes').value=day.notes||'';
+  const rate=clearRate(sel);const q=questsFor(sel).filter(x=>x.scheduled);
+  $('dayPct').textContent=Math.round(rate*100)+'%';
+  $('dayBreak').innerHTML=`${q.filter(x=>x.done).length} / ${q.length} quests cleared<br>${past?'Editing a past day':'Keep it going'}`;
+}
+
+function lineChart(gk){
+  const dates=rangeDates(range), g=GOAL_DEFS.find(x=>x.k===gk), goal=state.goals[gk];
+  const vals=dates.map(k=>{const d=state.days[k];const v=d&&d[gk]!==''&&d[gk]!=null?Number(d[gk]):null;return v;});
+  const nums=vals.filter(v=>v!=null);
+  const max=Math.max(goal,...nums,1), W=300,H=80,pad=6;
+  const x=i=>pad+i*((W-2*pad)/Math.max(1,dates.length-1));
+  const y=v=>H-pad-(v/max)*(H-2*pad);
+  let dstr='',prev=false;
+  vals.forEach((v,i)=>{if(v==null){prev=false;return;}dstr+=(prev?' L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1);prev=true;});
+  const gy=y(goal).toFixed(1);
+  const dots=vals.map((v,i)=>v==null?'':`<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="2.4" fill="${g.color}"/>`).join('');
+  const avg=nums.length?Math.round(nums.reduce((a,b)=>a+b,0)/nums.length):0;
+  return `<div class="win chart-card"><div class="chart-head"><span class="t">${g.name}</span>
+    <span class="v">avg ${avg}${g.unit} <small>/ ${goal}${g.unit}</small></span></div>
+    <svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+      <line x1="${pad}" y1="${gy}" x2="${W-pad}" y2="${gy}" stroke="var(--gold)" stroke-width="1" stroke-dasharray="4 4" opacity=".55"/>
+      <path d="${dstr}" fill="none" stroke="${g.color}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"
+        style="filter:drop-shadow(0 0 6px ${g.color})"/>${dots}</svg></div>`;
+}
+
+function renderHistory(){
+  const dates=rangeDates(range);
+  let done=0,sched=0;
+  const heat=dates.map(k=>{const r=state.days[k]?clearRate(k):0;
+    const c=`rgba(255,77,141,${(0.18+r*0.82).toFixed(2)})`;
+    return `<div class="hcell" data-jump="${k}" title="${fmt(k)} · ${Math.round(r*100)}%"
+      style="background:${state.days[k]?c:''};box-shadow:${state.days[k]&&r>0?'0 0 8px rgba(255,77,141,.4)':'none'}"></div>`;}).join('');
+  $('heat').innerHTML=heat;
+  dates.forEach(k=>{questsFor(k).filter(x=>x.k==='thyroid'||x.k==='acne'||x.k==='hair'||x.k==='supps').forEach(q=>{
+    if(q.k==='supps')return; if(q.scheduled){sched++;if(q.done)done++;}});});
+  $('compPct').textContent=sched?Math.round(done/sched*100)+'%':'—';
+
+  $('medStats').innerHTML=MEDS.map(m=>{
+    let d=0,s=0,best=0,cur=0;
+    dates.forEach(k=>{const scheduled=m.alt?acneScheduled(k):true;if(!scheduled)return;s++;
+      const ok=state.days[k]&&state.days[k].meds[m.k];if(ok){d++;cur++;best=Math.max(best,cur);}else cur=0;});
+    return `<div class="medrow"><span class="mn">${m.name} <span class="qtag">${m.tag}</span></span>
+      <span class="mm"><b>${d}</b>/${s} done · best ${best}🔥</span></div>`;
+  }).join('').replace(/🔥/g,'<span style="color:var(--gold)">streak</span>');
+
+  $('charts').innerHTML=GOAL_DEFS.map(g=>lineChart(g.k)).join('');
+}
+
+function renderGoals(){
+  $('goals').innerHTML=GOAL_DEFS.map(g=>`<div class="stat"><div class="sname"><div class="t">${g.name}</div>
+    <div class="g">daily target</div></div><input class="numin" inputmode="decimal" data-goal="${g.k}"
+    value="${state.goals[g.k]}"><span class="unit">${g.unit}</span></div>`).join('');
+  $('nameInp').value=state.name||'';
+}
+
+function render(){
+  renderHeader();
+  $('view-today').classList.toggle('hide',tab!=='today');
+  $('view-history').classList.toggle('hide',tab!=='history');
+  $('view-settings').classList.toggle('hide',tab!=='settings');
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.tab===tab));
+  if(tab==='today')renderDay();
+  else if(tab==='history')renderHistory();
+  else renderGoals();
+}
+
+function refreshBars(){
+  const day=getDay(sel),rate=clearRate(sel);
+  $('xpTxt').textContent=Math.round(rate*100)+'%';$('xpFill').style.width=(rate*100)+'%';
+  $('dayPct').textContent=Math.round(rate*100)+'%';
+  const q=questsFor(sel).filter(x=>x.scheduled);
+  $('dayBreak').innerHTML=`${q.filter(x=>x.done).length} / ${q.length} quests cleared<br>${sel!==today()?'Editing a past day':'Keep it going'}`;
+  GOAL_DEFS.forEach((g,i)=>{const bar=document.querySelectorAll('#stats .mini i')[i];
+    if(bar)bar.style.width=Math.min(100,(Number(day[g.k]||0)/state.goals[g.k])*100)+'%';});
+  questsFor(sel).forEach(q2=>{if(['water','protein','move','train'].includes(q2.k)){
+    const el=document.querySelector(`.quest[data-q="${q2.k}"]`);if(el)el.classList.toggle('done',q2.done);}});
+}
+
+/* ---------- interactions ---------- */
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1400);}
+
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;tab=b.dataset.tab;render();});
+$('prevDay').onclick=()=>{const d=parseYmd(sel);d.setDate(d.getDate()-1);sel=ymd(d);render();renderHeader();};
+$('nextDay').onclick=()=>{const d=parseYmd(sel);d.setDate(d.getDate()+1);if(ymd(d)>today())return;sel=ymd(d);render();renderHeader();};
+$('jumpToday').onclick=()=>{sel=today();render();renderHeader();};
+$('dateInp').onchange=e=>{if(e.target.value){sel=e.target.value;render();renderHeader();}};
+
+$('quests').addEventListener('click',e=>{const el=e.target.closest('.quest');if(!el||el.classList.contains('na'))return;
+  if(el.dataset.auto==='true'){toast('Fills from your numbers');return;}
+  const m=el.dataset.q,day=getDay(sel);day.meds[m]=!day.meds[m];save();renderDay();renderHeader();if(day.meds[m])toast('Cleared');});
+$('stats').addEventListener('input',e=>{const inp=e.target.closest('[data-stat]');if(!inp)return;
+  getDay(sel)[inp.dataset.stat]=inp.value;save();refreshBars();});
+$('stats').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;
+  const day=getDay(sel);day.workout=day.workout===b.dataset.w?null:b.dataset.w;save();renderDay();refreshBars();});
+$('notes').addEventListener('input',e=>{getDay(sel).notes=e.target.value;save();});
+$('clearDay').onclick=()=>{if(confirm('Clear all entries for '+fmt(sel)+'?')){delete state.days[sel];save();render();renderHeader();toast('Day cleared');}};
+
+$('goals').addEventListener('input',e=>{const inp=e.target.closest('[data-goal]');if(!inp)return;
+  state.goals[inp.dataset.goal]=Number(inp.value)||0;save();});
+$('nameInp').addEventListener('input',e=>{state.name=e.target.value;save();renderHeader();});
+$('resetAll').onclick=()=>{if(confirm('Erase ALL logged days and reset targets? This cannot be undone.')){
+  state.days={};GOAL_DEFS.forEach(g=>state.goals[g.k]=g.def);save();sel=today();tab='today';render();renderHeader();toast('Reset complete');}};
+$('logout').onclick=async()=>{if(MODE==='server'){try{await fetch('/api/logout',{method:'POST',credentials:'same-origin'});}catch(e){}location.href='/login.html';}
+  else{$('app').style.display='none';$('login').classList.remove('hide');$('email').value='';}};
+
+document.addEventListener('click',e=>{const c=e.target.closest('[data-jump]');if(!c)return;sel=c.dataset.jump;tab='today';render();renderHeader();});
+document.querySelector('.rangebar').addEventListener('click',e=>{const b=e.target.closest('.range');if(!b)return;
+  range=Number(b.dataset.range);document.querySelectorAll('.range').forEach(r=>r.classList.toggle('on',r===b));renderHistory();});
+
+/* ---------- preview-only auth gate ---------- */
+$('ariseBtn').onclick=auth;$('email').addEventListener('keydown',e=>{if(e.key==='Enter')auth();});
+async function auth(){
+  const email=$('email').value.trim().toLowerCase();
+  if(!/^\S+@\S+\.\S+$/.test(email)){$('err').textContent='Enter a valid email.';return;}
+  const allowed=ALLOWED_EMAIL?ALLOWED_EMAIL.toLowerCase():state.owner;
+  if(!allowed){state.owner=email;if(!state.name)state.name='Nidhi';await save();$('err').textContent='';enter();}
+  else if(email===allowed){$('err').textContent='';enter();}
+  else $('err').textContent='This System is registered to another Sovereign.';
+}
+function enter(){$('login').classList.add('hide');$('app').style.display='block';render();}
+
+/* ---------- boot ---------- */
+(async function(){
+  const loaded=await load();
+  if(loaded==='REDIR')return;
+  state=loaded;
+  if(!state){state={owner:null,name:'Nidhi',goals:{},days:seedDays()};GOAL_DEFS.forEach(g=>state.goals[g.k]=g.def);await save();}
+  if(!state.goals){state.goals={};} GOAL_DEFS.forEach(g=>{if(state.goals[g.k]==null)state.goals[g.k]=g.def;});
+  if(!state.days)state.days={};
+  sel=today();
+
+  if(MODE==='server'){ $('app').style.display='block'; render(); }
+  else {
+    const who=ALLOWED_EMAIL||state.owner;
+    $('regNote').textContent=who?('Registered to '+who+'. Only this email may enter.')
+      :'First email to sign in claims this System. Only it may enter afterward.';
+    $('login').classList.remove('hide');
+  }
+})();
+</script>

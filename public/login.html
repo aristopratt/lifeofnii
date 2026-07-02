@@ -1,0 +1,71 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>THE SYSTEM · Sign in</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Syne:wght@700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--void:#070510;--panel:#100a1e;--panel-2:#150d28;--hair:#2a1f45;--vio:#b06bff;--mag:#ff4d8d;--ice:#7fe9ff;
+  --ink:#f3ecff;--muted:#8a7cae;--dim:#4d425f;--warn:#ff5f7a;--aura:0 0 22px rgba(176,107,255,.4),0 0 40px rgba(255,77,141,.22)}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100dvh;background:var(--void);color:var(--ink);font-family:'Rajdhani',sans-serif;
+  display:grid;place-items:center;padding:24px;
+  background-image:radial-gradient(1100px 560px at 78% -8%,rgba(255,77,141,.12),transparent 60%),
+    radial-gradient(1000px 520px at 12% 4%,rgba(176,107,255,.13),transparent 60%),
+    linear-gradient(rgba(176,107,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(176,107,255,.03) 1px,transparent 1px);
+  background-size:auto,auto,46px 46px,46px 46px}
+input{font-family:'JetBrains Mono',monospace;color:var(--ink)}button{font-family:inherit;cursor:pointer;color:inherit;border:none;background:none}
+.win{position:relative;width:min(430px,100%);background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1px solid var(--hair);
+  clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px);
+  box-shadow:inset 0 0 50px rgba(176,107,255,.05),0 14px 46px rgba(0,0,0,.55)}
+.win::before,.win::after{content:"";position:absolute;width:18px;height:18px}
+.win::before{top:-1px;right:-1px;border-top:2px solid var(--mag);border-right:2px solid var(--mag);filter:drop-shadow(0 0 6px var(--mag))}
+.win::after{bottom:-1px;left:-1px;border-bottom:2px solid var(--vio);border-left:2px solid var(--vio);filter:drop-shadow(0 0 6px var(--vio))}
+.head{display:flex;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid var(--hair);
+  background:linear-gradient(90deg,rgba(255,77,141,.12),rgba(176,107,255,.06),transparent)}
+.pulse{width:9px;height:9px;border-radius:50%;background:var(--mag);box-shadow:0 0 14px var(--mag);animation:beat 1.7s infinite}
+@keyframes beat{0%,100%{opacity:.4;transform:scale(.8)}50%{opacity:1;transform:scale(1.2)}}
+.eyebrow{font-size:11px;letter-spacing:.4em;color:var(--mag);font-weight:600;text-transform:uppercase}
+.body{padding:30px 26px}.hushed{color:var(--muted);font-size:13px}
+h1{font-family:'Syne';font-size:38px;font-weight:800;margin:12px 0 2px;background:linear-gradient(100deg,var(--ice),var(--vio) 45%,var(--mag));
+  -webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(176,107,255,.35))}
+.field{margin-top:18px}label{display:block;font-size:11px;letter-spacing:.26em;color:var(--muted);text-transform:uppercase;margin-bottom:8px}
+.inp{width:100%;background:#0a0715;border:1px solid var(--hair);color:var(--ink);padding:13px 14px;font-size:14px;outline:none;
+  clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.inp:focus{border-color:var(--mag);box-shadow:var(--aura)}
+.arise{margin-top:26px;width:100%;padding:15px;font-family:'Syne';font-weight:800;letter-spacing:.28em;font-size:15px;text-transform:uppercase;
+  color:#0a0512;background:linear-gradient(100deg,var(--ice),var(--vio) 50%,var(--mag));box-shadow:var(--aura);
+  clip-path:polygon(11px 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%,0 11px)}
+.arise:hover{filter:brightness(1.12)}
+.err{color:var(--warn);font-size:13px;margin-top:12px;min-height:16px}
+</style>
+<div class="win">
+  <div class="head"><span class="pulse"></span><span class="eyebrow">System · Authentication</span></div>
+  <div class="body">
+    <div class="hushed">A window only she can open.</div>
+    <h1>THE&nbsp;SYSTEM</h1>
+    <div class="hushed">Sign in to enter the status log.</div>
+    <div class="field"><label for="email">Email</label>
+      <input id="email" class="inp" type="email" autocomplete="email" placeholder="name@example.com"></div>
+    <div class="field"><label for="password">Password</label>
+      <input id="password" class="inp" type="password" autocomplete="current-password" placeholder="••••••••"></div>
+    <button class="arise" id="go">Arise</button>
+    <div class="err" id="err"></div>
+  </div>
+</div>
+<script>
+const err=document.getElementById('err');
+async function go(){
+  err.textContent='';
+  const email=document.getElementById('email').value.trim();
+  const password=document.getElementById('password').value;
+  try{
+    const r=await fetch('/api/login',{method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({email,password})});
+    if(r.ok){ location.href='/'; }
+    else { const j=await r.json().catch(()=>({})); err.textContent=j.error||'Wrong email or password.'; }
+  }catch(e){ err.textContent='Something went wrong. Try again.'; }
+}
+document.getElementById('go').onclick=go;
+document.getElementById('password').addEventListener('keydown',e=>{if(e.key==='Enter')go();});
+</script>
